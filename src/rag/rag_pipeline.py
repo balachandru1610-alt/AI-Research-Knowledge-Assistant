@@ -17,13 +17,18 @@ class RAGPipeline:
         self.vector_manager = None
         self.retriever = None
 
+        self.documents = []
+        self.chunks = []
+
     def process_pdf(self, file_path):
 
+        # Check API configuration
         if not self.embedding_manager.is_configured():
             raise ValueError(
                 "Configure OpenAI API key before processing documents."
             )
 
+        # Load PDF
         documents = self.loader.load_pdf(file_path)
 
         if not documents:
@@ -31,6 +36,7 @@ class RAGPipeline:
                 "No extractable text found in the PDF."
             )
 
+        # Split documents into chunks
         chunks = self.splitter.split_documents(documents)
 
         if not chunks:
@@ -38,17 +44,42 @@ class RAGPipeline:
                 "No text chunks were generated."
             )
 
-        texts = [chunk["text"] for chunk in chunks]
+        # Extract chunk text
+        texts = [
+            chunk["text"]
+            for chunk in chunks
+        ]
 
+        # Preserve page metadata
+        metadatas = [
+            {"page": chunk["page"]}
+            for chunk in chunks
+        ]
+
+        # Initialize embeddings
         embeddings = self.embedding_manager.get_embeddings()
 
-        self.vector_manager = VectorStoreManager(embeddings)
+        # Create FAISS vector store
+        self.vector_manager = VectorStoreManager(
+            embeddings
+        )
 
-        vector_store = self.vector_manager.create_store(texts)
+        vector_store = self.vector_manager.create_store(
+            texts,
+            metadatas
+        )
 
+        # Save vector store
         self.vector_manager.save_store()
 
-        self.retriever = DocumentRetriever(vector_store)
+        # Initialize retriever
+        self.retriever = DocumentRetriever(
+            vector_store
+        )
+
+        # Store processing information
+        self.documents = documents
+        self.chunks = chunks
 
         return {
             "pages": len(documents),
@@ -63,4 +94,7 @@ class RAGPipeline:
                 "Process a PDF before searching."
             )
 
-        return self.retriever.retrieve(question, k)
+        return self.retriever.retrieve(
+            question,
+            k
+        )
