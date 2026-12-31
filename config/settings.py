@@ -38,6 +38,26 @@ except Exception:
         "text-embedding-3-small"
     )
 
+# Groq API Configuration
+try:
+    GROQ_API_KEY = st.secrets.get(
+        "GROQ_API_KEY",
+        os.getenv("GROQ_API_KEY", "")
+    )
+
+    GROQ_MODEL = st.secrets.get(
+        "GROQ_MODEL",
+        os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    )
+
+except Exception:
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+    GROQ_MODEL = os.getenv(
+        "GROQ_MODEL",
+        "openai/gpt-oss-20b"
+    )
+
+
 # Vector Database Configuration
 VECTOR_STORE_PATH = "data/vector_store"
 

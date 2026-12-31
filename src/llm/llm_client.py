@@ -2,36 +2,53 @@
 from openai import OpenAI
 from openai import APIError, AuthenticationError, RateLimitError
 
-from config.settings import OPENAI_API_KEY, OPENAI_MODEL
+from config.settings import (
+    GROQ_API_KEY,
+    GROQ_MODEL,
+    OPENAI_API_KEY,
+    OPENAI_MODEL
+)
 
 
 class LLMClient:
 
     def __init__(self):
         self.client = None
-        self.model = OPENAI_MODEL
+        self.model = None
+        self.provider = None
 
-        api_key = OPENAI_API_KEY.strip()
+        groq_key = (GROQ_API_KEY or "").strip()
+        openai_key = (OPENAI_API_KEY or "").strip()
 
-        if api_key:
+        # Prefer Groq
+        if groq_key:
             self.client = OpenAI(
-                api_key=api_key
+                api_key=groq_key,
+                base_url="https://api.groq.com/openai/v1"
             )
+            self.model = GROQ_MODEL
+            self.provider = "Groq"
+
+        # OpenAI fallback
+        elif openai_key:
+            self.client = OpenAI(
+                api_key=openai_key
+            )
+            self.model = OPENAI_MODEL
+            self.provider = "OpenAI"
 
     def is_configured(self):
         return self.client is not None
 
     def generate_response(self, prompt):
 
-        # Validate prompt
         if not isinstance(prompt, str) or not prompt.strip():
             return "Error: Prompt must be a non-empty string."
 
-        # Check API configuration
         if not self.is_configured():
             return (
-                "OpenAI API key is not configured. "
-                "Please configure OPENAI_API_KEY in the .env file."
+                "AI API key is not configured. "
+                "Please configure an AI provider API key."
             )
 
         try:
@@ -54,12 +71,12 @@ class LLMClient:
             return content.strip()
 
         except AuthenticationError:
-            return "LLM Error: Invalid OpenAI API key."
+            return f"LLM Error: Invalid {self.provider} API key."
 
         except RateLimitError:
             return (
-                "LLM Error: API rate limit or quota exceeded. "
-                "Please check your OpenAI API account."
+                f"LLM Error: {self.provider} rate limit or quota exceeded. "
+                "Please check your provider account."
             )
 
         except APIError as error:
