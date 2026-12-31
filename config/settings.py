@@ -1,4 +1,3 @@
-
 import os
 from dotenv import load_dotenv
 
@@ -13,12 +12,31 @@ APP_DESCRIPTION = (
 )
 
 # OpenAI Configuration
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "text-embedding-3-small"
-)
+try:
+    import streamlit as st
+
+    OPENAI_API_KEY = st.secrets.get(
+        "OPENAI_API_KEY",
+        os.getenv("OPENAI_API_KEY", "")
+    )
+
+    OPENAI_MODEL = st.secrets.get(
+        "OPENAI_MODEL",
+        os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    )
+
+    EMBEDDING_MODEL = st.secrets.get(
+        "EMBEDDING_MODEL",
+        os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    )
+
+except Exception:
+    OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+    OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    EMBEDDING_MODEL = os.getenv(
+        "EMBEDDING_MODEL",
+        "text-embedding-3-small"
+    )
 
 # Vector Database Configuration
 VECTOR_STORE_PATH = "data/vector_store"
