@@ -4,7 +4,9 @@ import streamlit as st
 from config.settings import (
     APP_NAME,
     APP_VERSION,
-    APP_DESCRIPTION
+    APP_DESCRIPTION,
+    GROQ_API_KEY,
+    OPENAI_API_KEY
 )
 
 from src.llm.llm_client import LLMClient
@@ -35,6 +37,17 @@ research_agent = ResearchAgent(llm_client)
 
 # AI provider configuration status
 st.subheader("System Status")
+
+# Temporary API configuration diagnostic
+st.write(
+    "Groq API Key:",
+    "PRESENT" if GROQ_API_KEY else "MISSING"
+)
+
+st.write(
+    "OpenAI API Key:",
+    "PRESENT" if OPENAI_API_KEY else "MISSING"
+)
 
 if llm_client.is_configured():
     st.success(
