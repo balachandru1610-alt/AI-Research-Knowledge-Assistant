@@ -18,6 +18,19 @@ st.set_page_config(
     layout="wide"
 )
 
+# Safe Streamlit Secrets Diagnostic
+try:
+    secret_key = st.secrets.get("OPENAI_API_KEY", "")
+    st.write(
+        "Cloud Secret Detected:",
+        bool(secret_key and secret_key.strip())
+    )
+except Exception as error:
+    st.write(
+        "Cloud Secrets Access Error:",
+        type(error).__name__
+    )
+
 
 # Initialize application
 st.title(APP_NAME)
