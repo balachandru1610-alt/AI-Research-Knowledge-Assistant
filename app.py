@@ -18,20 +18,6 @@ st.set_page_config(
     layout="wide"
 )
 
-# Safe Streamlit Secrets Diagnostic
-try:
-    secret_key = st.secrets.get("OPENAI_API_KEY", "")
-    st.write(
-        "Cloud Secret Detected:",
-        bool(secret_key and secret_key.strip())
-    )
-except Exception as error:
-    st.write(
-        "Cloud Secrets Access Error:",
-        type(error).__name__
-    )
-
-
 # Initialize application
 st.title(APP_NAME)
 
@@ -47,15 +33,18 @@ llm_client = LLMClient()
 research_agent = ResearchAgent(llm_client)
 
 
-# API configuration status
+# AI provider configuration status
 st.subheader("System Status")
 
 if llm_client.is_configured():
-    st.success("OpenAI API is configured.")
+    st.success(
+        f"{llm_client.provider} AI provider is configured."
+    )
+    st.write(f"Selected Model: {llm_client.model}")
 else:
     st.warning(
-        "OpenAI API key is not configured. "
-        "Configure it in the .env file to enable AI responses."
+        "AI provider is not configured. "
+        "Please configure GROQ_API_KEY in Streamlit Cloud Secrets."
     )
 
 
@@ -88,8 +77,8 @@ if st.button("Generate Research Response", type="primary"):
 
         st.warning(
             "AI response generation is currently unavailable. "
-            "Please configure your OpenAI API key first."
-        )
+            "Please configure an AI provider API key first."
+)
 
     else:
 
