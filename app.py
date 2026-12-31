@@ -38,17 +38,6 @@ research_agent = ResearchAgent(llm_client)
 # AI provider configuration status
 st.subheader("System Status")
 
-# Temporary API configuration diagnostic
-st.write(
-    "Groq API Key:",
-    "PRESENT" if GROQ_API_KEY else "MISSING"
-)
-
-st.write(
-    "OpenAI API Key:",
-    "PRESENT" if OPENAI_API_KEY else "MISSING"
-)
-
 if llm_client.is_configured():
     st.success(
         f"{llm_client.provider} AI provider is configured."
