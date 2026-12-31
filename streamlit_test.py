@@ -1,9 +1,8 @@
-
-import streamlit as st
+﻿import streamlit as st
 
 st.set_page_config(
     page_title="GenAI Capstone Test",
-    page_icon="🤖",
+    page_icon="AI",
     layout="centered"
 )
 

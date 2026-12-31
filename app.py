@@ -14,13 +14,13 @@ from src.agents.research_agent import ResearchAgent
 # Page configuration
 st.set_page_config(
     page_title=APP_NAME,
-    page_icon="🤖",
+    page_icon="AI",
     layout="wide"
 )
 
 
 # Initialize application
-st.title("🤖 " + APP_NAME)
+st.title(APP_NAME)
 
 st.caption(f"Version {APP_VERSION}")
 
@@ -50,7 +50,7 @@ st.divider()
 
 
 # Research Assistant interface
-st.subheader("🔍 AI Research Assistant")
+st.subheader("AI Research Assistant")
 
 user_query = st.text_area(
     "Enter your research question:",
